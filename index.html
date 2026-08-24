@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DirectML AI Upscaler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen p-6 flex flex-col items-center justify-center font-sans">
+
+  <div class="max-w-2xl w-full space-y-6">
+    <header class="text-center space-y-1">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-950/60 border border-indigo-800/50 text-indigo-400 text-xs font-semibold mb-2">
+        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+        ONNX DirectML / AMD iGPU
+      </div>
+      <h1 class="text-3xl font-extrabold text-white tracking-tight">AI Image Upscaler</h1>
+      <p class="text-xs text-zinc-400">Detecção automática de modelos ONNX na pasta</p>
+    </header>
+
+    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-5">
+      
+      <!-- Seletor de Modelo Dinâmico -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">Modelos Disponíveis</label>
+          <span id="modelCount" class="text-[11px] text-zinc-500 font-mono">Buscando modelos...</span>
+        </div>
+        
+        <div id="modelsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto pr-1">
+          <!-- Cards injetados via JavaScript -->
+        </div>
+      </div>
+
+      <!-- Upload -->
+      <div>
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" class="hidden">
+        <div id="dropzone" class="border-2 border-dashed border-zinc-700 hover:border-indigo-500/70 bg-zinc-950/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2">
+          <svg class="w-8 h-8 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <p id="fileName" class="text-sm font-medium text-zinc-300">Arraste uma imagem ou clique para selecionar</p>
+          <p class="text-[11px] text-zinc-500">Suporta PNG, JPG ou WEBP</p>
+        </div>
+      </div>
+
+      <button id="processBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] font-semibold text-white py-3 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20 disabled:opacity-50 disabled:cursor-not-allowed">
+        Executar Upscale
+      </button>
+    </div>
+
+    <!-- Resultados -->
+    <div id="resultBox" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-zinc-400">Original</span>
+            <span id="origDimensions" class="text-[10px] text-zinc-500 font-mono"></span>
+          </div>
+          <div class="bg-zinc-950 rounded-xl border border-zinc-800 h-52 flex items-center justify-center overflow-hidden">
+            <img id="origImg" class="max-h-full max-w-full object-contain">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-indigo-400">Upscaled</span>
+            <span id="upscaledDimensions" class="text-[10px] text-indigo-400/80 font-mono"></span>
+          </div>
+          <div class="bg-zinc-950 rounded-xl border border-zinc-800 h-52 flex items-center justify-center overflow-hidden">
+            <img id="upscaledImg" class="max-h-full max-w-full object-contain">
+          </div>
+        </div>
+      </div>
+
+      <a id="downloadBtn" download="upscaled.png" class="block w-full text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium py-2.5 rounded-xl text-xs transition border border-zinc-700/50">
+        Baixar Imagem Processada
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileName = document.getElementById('fileName');
+    const processBtn = document.getElementById('processBtn');
+    const resultBox = document.getElementById('resultBox');
+    const origImg = document.getElementById('origImg');
+    const upscaledImg = document.getElementById('upscaledImg');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const origDimensions = document.getElementById('origDimensions');
+    const upscaledDimensions = document.getElementById('upscaledDimensions');
+    const modelsContainer = document.getElementById('modelsContainer');
+    const modelCount = document.getElementById('modelCount');
+
+    let selectedFile = null;
+
+    // Carrega modelos dinamicamente ao iniciar
+    async function loadModels() {
+      try {
+        const res = await fetch('/api/models');
+        const models = await res.json();
+        
+        modelsContainer.innerHTML = '';
+        if (models.length === 0) {
+          modelCount.innerText = '0 modelos encontrados';
+          modelsContainer.innerHTML = '<p class="text-xs text-rose-400 col-span-2">Nenhum arquivo .onnx na pasta models/</p>';
+          return;
+        }
+
+        modelCount.innerText = `${models.length} modelo(s) detectado(s)`;
+
+        models.forEach((m, index) => {
+          const isChecked = index === 0 ? 'checked' : '';
+          const card = document.createElement('label');
+          card.className = "cursor-pointer border border-zinc-700/80 p-3 rounded-xl has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-950/30 hover:border-zinc-600 transition flex flex-col justify-between";
+          card.innerHTML = `
+            <input type="radio" name="model" value="${m.id}" ${isChecked} class="hidden">
+            <div>
+              <div class="text-xs font-semibold text-white truncate" title="${m.name}">${m.name}</div>
+              <div class="text-[10px] text-zinc-400 truncate mt-0.5">${m.id}</div>
+            </div>
+          `;
+          modelsContainer.appendChild(card);
+        });
+      } catch (err) {
+        modelCount.innerText = 'Erro ao carregar';
+      }
+    }
+
+    loadModels();
+
+    // Upload & Dropzone
+    dropzone.onclick = () => fileInput.click();
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('border-indigo-500'); };
+    dropzone.ondragleave = () => dropzone.classList.remove('border-indigo-500');
+    dropzone.ondrop = (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-indigo-500');
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    };
+
+    fileInput.onchange = (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    };
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) return alert('Selecione apenas arquivos de imagem.');
+      selectedFile = file;
+      fileName.innerText = file.name;
+      
+      const origUrl = URL.createObjectURL(file);
+      origImg.src = origUrl;
+
+      const tempImg = new Image();
+      tempImg.onload = () => {
+        origDimensions.innerText = `${tempImg.naturalWidth}x${tempImg.naturalHeight}`;
+      };
+      tempImg.src = origUrl;
+    }
+
+    // Processar
+    processBtn.onclick = async () => {
+      if (!selectedFile) return alert('Selecione uma imagem primeiro.');
+      
+      const selectedModelInput = document.querySelector('input[name="model"]:checked');
+      if (!selectedModelInput) return alert('Nenhum modelo selecionado ou disponível.');
+
+      const formData = new FormData();
+      formData.append('image', selectedFile);
+      formData.append('model', selectedModelInput.value);
+
+      processBtn.disabled = true;
+      processBtn.innerHTML = `
+        <span class="inline-flex items-center gap-2">
+          <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          Processando na GPU...
+        </span>
+      `;
+
+      try {
+        const res = await fetch('/api/upscale', { method: 'POST', body: formData });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Erro na inferência');
+        }
+
+        const blob = await res.blob();
+        const outputUrl = URL.createObjectURL(blob);
+
+        upscaledImg.src = outputUrl;
+        downloadBtn.href = outputUrl;
+
+        const outTempImg = new Image();
+        outTempImg.onload = () => {
+          upscaledDimensions.innerText = `${outTempImg.naturalWidth}x${outTempImg.naturalHeight}`;
+        };
+        outTempImg.src = outputUrl;
+
+        resultBox.classList.remove('hidden');
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        processBtn.disabled = false;
+        processBtn.innerText = 'Executar Upscale';
+      }
+    };
+  </script>
+</body>
+</html>
