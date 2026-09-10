@@ -1,214 +1,55 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DirectML AI Upscaler</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ONNX AI Upscaler</title>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#111114;--soft:#19191e;--line:#28282f;--muted:#9494a1;--text:#f6f6f8;--accent:#7c6df2;--accent2:#9b8cff;--danger:#fb7185;--ok:#34d399}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#252043 0,transparent 32rem),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}.app{width:min(1240px,calc(100% - 32px));margin:28px auto 56px}.topbar{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:20px}.brand h1{font-size:25px;margin:0 0 4px;letter-spacing:-.03em}.brand p{margin:0;color:var(--muted);font-size:13px}.status{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:#111116cc;font-size:12px;color:#c7c7d2}.dot{width:8px;height:8px;border-radius:50%;background:#71717a}.dot.ok{background:var(--ok);box-shadow:0 0 14px #34d39988}.grid{display:grid;grid-template-columns:350px 1fr;gap:16px}.panel{background:#111114e8;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0005}.sidebar{padding:18px;display:flex;flex-direction:column;gap:18px}.section-title{font-size:10px;color:#a7a7b4;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}.models{display:grid;gap:7px;max-height:230px;overflow:auto}.model{display:block;border:1px solid var(--line);border-radius:11px;padding:10px 11px;cursor:pointer;background:#151519;transition:.15s}.model:hover{border-color:#454552}.model:has(input:checked){border-color:var(--accent);background:#1b1830;box-shadow:inset 0 0 0 1px #7c6df233}.model input{display:none}.model strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.model small{display:block;color:var(--muted);margin-top:4px;font-size:10px}.modelMeta{padding:10px;border-radius:10px;background:#0d0d10;border:1px solid #222228;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#aaaab7;line-height:1.6}.control-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field label{display:block;color:#a7a7b4;font-size:10px;font-weight:700;margin:0 0 6px}.field select,.field input[type=number],.field input[type=range]{width:100%}.field select,.field input[type=number]{background:#0e0e11;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px;outline:none}.rangeLine{display:flex;align-items:center;gap:8px}.rangeLine input{accent-color:var(--accent)}.rangeValue{font:11px ui-monospace,monospace;color:#c7c7d2;min-width:32px;text-align:right}.drop{border:1.5px dashed #3a3a44;border-radius:13px;padding:19px;text-align:center;cursor:pointer;background:#0e0e12;transition:.15s}.drop.drag,.drop:hover{border-color:var(--accent);background:#151326}.drop .icon{font-size:23px;margin-bottom:7px}.drop strong{display:block;font-size:12px}.drop span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.queue{display:grid;gap:6px;max-height:160px;overflow:auto}.qitem{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid #24242b;background:#101013;border-radius:9px;padding:8px 9px}.qitem .name{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qitem .sub{font-size:9px;color:var(--muted);margin-top:2px}.qitem button{border:0;background:transparent;color:#787884;cursor:pointer}.primary{border:0;border-radius:11px;padding:12px;background:linear-gradient(135deg,var(--accent),#6555e8);color:#fff;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 10px 26px #6757df35}.primary:disabled{opacity:.45;cursor:not-allowed}.workspace{min-height:700px;padding:16px;display:flex;flex-direction:column}.viewer{position:relative;flex:1;min-height:490px;background:linear-gradient(45deg,#0d0d10 25%,#111115 25%,#111115 50%,#0d0d10 50%,#0d0d10 75%,#111115 75%);background-size:22px 22px;border:1px solid #232329;border-radius:13px;overflow:hidden;display:flex;align-items:center;justify-content:center}.empty{text-align:center;color:#777785}.empty b{display:block;color:#aaaab7;font-size:13px;margin-bottom:5px}.compare{position:absolute;inset:0;display:none;overflow:hidden;user-select:none;touch-action:none;cursor:grab}.compare.panning{cursor:grabbing}.compare img{position:absolute;max-width:none;max-height:none;object-fit:contain;transform-origin:center center;pointer-events:none}.compare .beforeWrap{position:absolute;inset:0;overflow:hidden;z-index:2;pointer-events:none}.compare .afterImage{z-index:1}.divider{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px #000;z-index:4;cursor:ew-resize;touch-action:none}.knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:900;font-size:12px}.badge{position:absolute;top:12px;z-index:3;padding:5px 8px;border-radius:7px;background:#09090bcc;border:1px solid #ffffff18;font-size:9px;font-weight:800}.beforeBadge{left:12px}.afterBadge{right:12px}.bottom{padding:14px 2px 0}.progressHead{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#c4c4ce;margin-bottom:7px}.track{height:7px;border-radius:99px;background:#222229;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ac9fff);transition:width .2s}.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:10px;color:var(--muted)}.stats b{color:#d7d7df;font-weight:600}.actions{display:flex;gap:8px;margin-top:12px}.secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);background:#18181d;color:#e5e5eb;border-radius:9px;padding:9px 12px;font-size:11px;cursor:pointer}.secondary[aria-disabled=true]{opacity:.4;pointer-events:none}.zoom{margin-left:auto;display:flex;align-items:center;gap:7px}.zoom input{width:110px;accent-color:var(--accent)}.viewerTools{position:absolute;right:12px;bottom:12px;z-index:8;display:flex;gap:6px}.viewerTools button{backdrop-filter:blur(8px);background:#09090bcc;border:1px solid #ffffff20;color:#e7e7ee;border-radius:8px;padding:7px 9px;font-size:10px;cursor:pointer}.viewerTools button:hover{background:#18181dcc}.hint{position:absolute;left:12px;bottom:12px;z-index:7;padding:6px 8px;border-radius:7px;background:#09090baa;border:1px solid #ffffff12;color:#aaaab7;font-size:9px;pointer-events:none}.toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#18181d;border:1px solid #3c3c45;padding:11px 13px;border-radius:10px;font-size:11px;box-shadow:0 18px 60px #0008;display:none}.toast.error{border-color:#7f1d2d;color:#fecdd3}@media(max-width:900px){.grid{grid-template-columns:1fr}.workspace{min-height:560px}.viewer{min-height:380px}.topbar{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen p-6 flex flex-col items-center justify-center font-sans">
+<body>
+<div class="app">
+  <div class="topbar"><div class="brand"><h1>AI Image Upscaler</h1><p>ONNX Runtime • DirectML • processamento em tiles</p></div><div class="status"><span id="statusDot" class="dot"></span><span id="backendStatus">Detectando backend…</span></div></div>
+  <div class="grid">
+    <aside class="panel sidebar">
+      <section><div class="section-title">Modelo</div><div id="models" class="models"></div><div id="modelMeta" class="modelMeta">Selecione um modelo.</div></section>
+      <section><div class="section-title">Memória / tiles</div><div class="control-row"><div class="field"><label>Tile</label><select id="tile"><option value="512">Auto (começa em 512)</option><option value="128">128</option><option value="192">192</option><option value="256" selected>256</option><option value="384">384</option><option value="512">512</option></select></div><div class="field"><label>Overlap</label><select id="overlap"><option value="8">8 px</option><option value="16" selected>16 px</option><option value="24">24 px</option><option value="32">32 px</option></select></div></div></section>
+      <section><div class="section-title">Saída</div><div class="control-row"><div class="field"><label>Formato</label><select id="format"><option value="png">PNG</option><option value="webp">WEBP</option><option value="jpg">JPEG</option></select></div><div class="field"><label>Qualidade</label><div class="rangeLine"><input id="quality" type="range" min="50" max="100" value="95"><span id="qualityVal" class="rangeValue">95</span></div></div></div></section>
+      <section><div class="section-title">Imagens</div><input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><div id="drop" class="drop"><div class="icon">＋</div><strong>Arraste ou selecione imagens</strong><span>PNG, JPEG e WEBP • suporta fila</span></div><div id="queue" class="queue" style="margin-top:8px"></div></section>
+      <button id="run" class="primary">Executar upscale</button>
+    </aside>
 
-  <div class="max-w-2xl w-full space-y-6">
-    <header class="text-center space-y-1">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-950/60 border border-indigo-800/50 text-indigo-400 text-xs font-semibold mb-2">
-        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-        ONNX DirectML / AMD iGPU
-      </div>
-      <h1 class="text-3xl font-extrabold text-white tracking-tight">AI Image Upscaler</h1>
-      <p class="text-xs text-zinc-400">Detecção automática de modelos ONNX na pasta</p>
-    </header>
-
-    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-5">
-      
-      <!-- Seletor de Modelo Dinâmico -->
-      <div>
-        <div class="flex justify-between items-center mb-2">
-          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">Modelos Disponíveis</label>
-          <span id="modelCount" class="text-[11px] text-zinc-500 font-mono">Buscando modelos...</span>
-        </div>
-        
-        <div id="modelsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto pr-1">
-          <!-- Cards injetados via JavaScript -->
-        </div>
-      </div>
-
-      <!-- Upload -->
-      <div>
-        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" class="hidden">
-        <div id="dropzone" class="border-2 border-dashed border-zinc-700 hover:border-indigo-500/70 bg-zinc-950/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2">
-          <svg class="w-8 h-8 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-          </svg>
-          <p id="fileName" class="text-sm font-medium text-zinc-300">Arraste uma imagem ou clique para selecionar</p>
-          <p class="text-[11px] text-zinc-500">Suporta PNG, JPG ou WEBP</p>
-        </div>
-      </div>
-
-      <button id="processBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] font-semibold text-white py-3 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20 disabled:opacity-50 disabled:cursor-not-allowed">
-        Executar Upscale
-      </button>
-    </div>
-
-    <!-- Resultados -->
-    <div id="resultBox" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-4">
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-semibold text-zinc-400">Original</span>
-            <span id="origDimensions" class="text-[10px] text-zinc-500 font-mono"></span>
-          </div>
-          <div class="bg-zinc-950 rounded-xl border border-zinc-800 h-52 flex items-center justify-center overflow-hidden">
-            <img id="origImg" class="max-h-full max-w-full object-contain">
-          </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-semibold text-indigo-400">Upscaled</span>
-            <span id="upscaledDimensions" class="text-[10px] text-indigo-400/80 font-mono"></span>
-          </div>
-          <div class="bg-zinc-950 rounded-xl border border-zinc-800 h-52 flex items-center justify-center overflow-hidden">
-            <img id="upscaledImg" class="max-h-full max-w-full object-contain">
-          </div>
-        </div>
-      </div>
-
-      <a id="downloadBtn" download="upscaled.png" class="block w-full text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium py-2.5 rounded-xl text-xs transition border border-zinc-700/50">
-        Baixar Imagem Processada
-      </a>
-    </div>
+    <main class="panel workspace">
+      <div id="viewer" class="viewer"><div id="empty" class="empty"><b>Preview comparativo</b>O resultado da imagem selecionada aparece aqui.</div><div id="compare" class="compare"><span class="badge beforeBadge">ORIGINAL</span><span class="badge afterBadge">UPSCALED</span><img id="after" class="afterImage"><div id="beforeWrap" class="beforeWrap"><img id="before"></div><div id="divider" class="divider"><div class="knob">↔</div></div><div class="hint">Arraste a imagem para navegar • roda do mouse = zoom</div><div class="viewerTools"><button id="onlyOriginal" type="button">Original</button><button id="halfCompare" type="button">50/50</button><button id="onlyUpscaled" type="button">Upscaled</button><button id="resetView" type="button">Resetar</button><button id="fullscreen" type="button">Tela cheia</button></div></div></div>
+      <div class="bottom"><div class="progressHead"><span id="message">Aguardando imagem.</span><span id="percent">0%</span></div><div class="track"><div id="bar" class="bar"></div></div><div class="stats"><span>Entrada <b id="inDim">—</b></span><span>Saída <b id="outDim">—</b></span><span>Tiles <b id="tilesStat">—</b></span><span>Escala <b id="scaleStat">—</b></span><span>Tempo <b id="timeStat">—</b></span></div><div class="actions"><a id="download" class="secondary" aria-disabled="true" download>Baixar resultado</a><button id="openOriginal" class="secondary">Ver original</button><div class="zoom"><span style="font-size:10px;color:var(--muted)">Zoom</span><input id="zoom" type="range" min="25" max="400" value="100"><span id="zoomVal" class="rangeValue">100%</span></div></div></div>
+    </main>
   </div>
-
-  <script>
-    const fileInput = document.getElementById('fileInput');
-    const dropzone = document.getElementById('dropzone');
-    const fileName = document.getElementById('fileName');
-    const processBtn = document.getElementById('processBtn');
-    const resultBox = document.getElementById('resultBox');
-    const origImg = document.getElementById('origImg');
-    const upscaledImg = document.getElementById('upscaledImg');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const origDimensions = document.getElementById('origDimensions');
-    const upscaledDimensions = document.getElementById('upscaledDimensions');
-    const modelsContainer = document.getElementById('modelsContainer');
-    const modelCount = document.getElementById('modelCount');
-
-    let selectedFile = null;
-
-    // Carrega modelos dinamicamente ao iniciar
-    async function loadModels() {
-      try {
-        const res = await fetch('/api/models');
-        const models = await res.json();
-        
-        modelsContainer.innerHTML = '';
-        if (models.length === 0) {
-          modelCount.innerText = '0 modelos encontrados';
-          modelsContainer.innerHTML = '<p class="text-xs text-rose-400 col-span-2">Nenhum arquivo .onnx na pasta models/</p>';
-          return;
-        }
-
-        modelCount.innerText = `${models.length} modelo(s) detectado(s)`;
-
-        models.forEach((m, index) => {
-          const isChecked = index === 0 ? 'checked' : '';
-          const card = document.createElement('label');
-          card.className = "cursor-pointer border border-zinc-700/80 p-3 rounded-xl has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-950/30 hover:border-zinc-600 transition flex flex-col justify-between";
-          card.innerHTML = `
-            <input type="radio" name="model" value="${m.id}" ${isChecked} class="hidden">
-            <div>
-              <div class="text-xs font-semibold text-white truncate" title="${m.name}">${m.name}</div>
-              <div class="text-[10px] text-zinc-400 truncate mt-0.5">${m.id}</div>
-            </div>
-          `;
-          modelsContainer.appendChild(card);
-        });
-      } catch (err) {
-        modelCount.innerText = 'Erro ao carregar';
-      }
-    }
-
-    loadModels();
-
-    // Upload & Dropzone
-    dropzone.onclick = () => fileInput.click();
-    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('border-indigo-500'); };
-    dropzone.ondragleave = () => dropzone.classList.remove('border-indigo-500');
-    dropzone.ondrop = (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('border-indigo-500');
-      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-    };
-
-    fileInput.onchange = (e) => {
-      if (e.target.files.length) handleFile(e.target.files[0]);
-    };
-
-    function handleFile(file) {
-      if (!file.type.startsWith('image/')) return alert('Selecione apenas arquivos de imagem.');
-      selectedFile = file;
-      fileName.innerText = file.name;
-      
-      const origUrl = URL.createObjectURL(file);
-      origImg.src = origUrl;
-
-      const tempImg = new Image();
-      tempImg.onload = () => {
-        origDimensions.innerText = `${tempImg.naturalWidth}x${tempImg.naturalHeight}`;
-      };
-      tempImg.src = origUrl;
-    }
-
-    // Processar
-    processBtn.onclick = async () => {
-      if (!selectedFile) return alert('Selecione uma imagem primeiro.');
-      
-      const selectedModelInput = document.querySelector('input[name="model"]:checked');
-      if (!selectedModelInput) return alert('Nenhum modelo selecionado ou disponível.');
-
-      const formData = new FormData();
-      formData.append('image', selectedFile);
-      formData.append('model', selectedModelInput.value);
-
-      processBtn.disabled = true;
-      processBtn.innerHTML = `
-        <span class="inline-flex items-center gap-2">
-          <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-          </svg>
-          Processando na GPU...
-        </span>
-      `;
-
-      try {
-        const res = await fetch('/api/upscale', { method: 'POST', body: formData });
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || 'Erro na inferência');
-        }
-
-        const blob = await res.blob();
-        const outputUrl = URL.createObjectURL(blob);
-
-        upscaledImg.src = outputUrl;
-        downloadBtn.href = outputUrl;
-
-        const outTempImg = new Image();
-        outTempImg.onload = () => {
-          upscaledDimensions.innerText = `${outTempImg.naturalWidth}x${outTempImg.naturalHeight}`;
-        };
-        outTempImg.src = outputUrl;
-
-        resultBox.classList.remove('hidden');
-        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        processBtn.disabled = false;
-        processBtn.innerText = 'Executar Upscale';
-      }
-    };
-  </script>
-</body>
-</html>
+</div><div id="toast" class="toast"></div>
+<script>
+const $=s=>document.querySelector(s);const models=$('#models'),meta=$('#modelMeta'),drop=$('#drop'),filesInput=$('#files'),queue=$('#queue'),run=$('#run'),quality=$('#quality'),qualityVal=$('#qualityVal');let selectedFiles=[],currentOriginalUrl=null,currentResultUrl=null,currentJob=null,slider=50,zoom=1,panX=0,panY=0;
+function toast(msg,error=false){const t=$('#toast');t.textContent=msg;t.className='toast'+(error?' error':'');t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',4500)}
+async function boot(){try{const [s,m]=await Promise.all([fetch('/api/status').then(r=>r.json()),fetch('/api/models').then(r=>r.json())]);$('#statusDot').classList.toggle('ok',!!s.directml);$('#backendStatus').textContent=s.directml?'DirectML ativo':`Fallback: ${(s.active_preference||[])[0]||'CPU'}`;models.innerHTML='';if(!m.length){models.innerHTML='<div style="font-size:11px;color:#fb7185">Coloque arquivos .onnx em models/</div>';return}m.forEach((x,i)=>{const l=document.createElement('label');l.className='model';l.innerHTML=`<input type="radio" name="model" value="${esc(x.id)}" ${i===0?'checked':''}><strong title="${esc(x.name)}">${esc(x.name)}</strong><small>${esc(x.id)} • ${x.size_mb} MB</small>`;l.querySelector('input').onchange=()=>loadModelInfo(x.id);models.appendChild(l)});loadModelInfo(m[0].id)}catch(e){toast('Falha ao iniciar: '+e.message,true)}}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadModelInfo(id){meta.textContent='Carregando metadados…';try{const x=await fetch('/api/models/'+encodeURIComponent(id)).then(r=>r.json());if(x.error)throw Error(x.error);const shape=a=>(a||[]).map(v=>v??'?').join('×');meta.innerHTML=`tipo: ${esc(x.input_type)}<br>entrada: ${shape(x.input_shape)}<br>saída: ${shape(x.output_shape)}<br>provider: ${esc((x.providers||[])[0]||'—')}${x.scale?`<br>escala fixa: ${x.scale}x`:''}` }catch(e){meta.textContent=e.message}}
+quality.oninput=()=>qualityVal.textContent=quality.value;drop.onclick=()=>filesInput.click();drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');addFiles(e.dataTransfer.files)};filesInput.onchange=e=>addFiles(e.target.files);
+function addFiles(list){for(const f of list){if(f.type.startsWith('image/')&&!selectedFiles.some(x=>x.name===f.name&&x.size===f.size))selectedFiles.push(f)}renderQueue();if(selectedFiles[0])showOriginal(selectedFiles[0])}
+function renderQueue(){queue.innerHTML='';selectedFiles.forEach((f,i)=>{const d=document.createElement('div');d.className='qitem';d.innerHTML=`<div><div class="name">${esc(f.name)}</div><div class="sub">${(f.size/1048576).toFixed(2)} MB</div></div><button title="Remover">×</button>`;d.onclick=e=>{if(e.target.tagName!=='BUTTON')showOriginal(f)};d.querySelector('button').onclick=e=>{e.stopPropagation();selectedFiles.splice(i,1);renderQueue()};queue.appendChild(d)})}
+function showOriginal(f){if(currentOriginalUrl)URL.revokeObjectURL(currentOriginalUrl);currentOriginalUrl=URL.createObjectURL(f);$('#before').src=currentOriginalUrl;const im=new Image();im.onload=()=>{$('#inDim').textContent=`${im.width}×${im.height}`;fitImages()};im.src=currentOriginalUrl}
+function setProgress(n,msg){$('#bar').style.width=n+'%';$('#percent').textContent=n+'%';if(msg)$('#message').textContent=msg}
+async function processFile(f){showOriginal(f);const model=document.querySelector('input[name=model]:checked');if(!model)throw Error('Nenhum modelo disponível.');const fd=new FormData();fd.append('image',f);fd.append('model',model.value);fd.append('tile_size',$('#tile').value);fd.append('overlap',$('#overlap').value);fd.append('format',$('#format').value);fd.append('quality',quality.value);setProgress(0,`Enviando ${f.name}…`);const start=await fetch('/api/upscale/start',{method:'POST',body:fd}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error||'Falha ao criar job');return j});currentJob=start.job_id;while(true){await new Promise(r=>setTimeout(r,300));const j=await fetch('/api/jobs/'+start.job_id).then(r=>r.json());setProgress(j.progress||0,j.message||'Processando…');$('#tilesStat').textContent=j.total_tiles?`${j.done_tiles||0}/${j.total_tiles}`:'—';if(j.output_width)$('#outDim').textContent=`${j.output_width}×${j.output_height}`;if(j.detected_scale)$('#scaleStat').textContent=j.detected_scale+'x';if(j.eta_seconds>0)$('#message').textContent+=` • ~${j.eta_seconds}s`;if(j.state==='error')throw Error(j.error||'Erro no processamento');if(j.state==='done'){if(currentResultUrl)URL.revokeObjectURL(currentResultUrl);const blob=await fetch(j.result_url).then(r=>r.blob());currentResultUrl=URL.createObjectURL(blob);$('#after').src=currentResultUrl;$('#download').href=currentResultUrl;$('#download').download=f.name.replace(/\.[^.]+$/, '')+'_upscaled.'+($('#format').value==='jpg'?'jpg':$('#format').value);$('#download').setAttribute('aria-disabled','false');$('#timeStat').textContent=j.elapsed_seconds+'s';await $('#after').decode().catch(()=>{});showCompare();return}}
+}
+run.onclick=async()=>{if(!selectedFiles.length)return toast('Adicione pelo menos uma imagem.',true);run.disabled=true;try{for(let i=0;i<selectedFiles.length;i++){await processFile(selectedFiles[i]);toast(`${i+1}/${selectedFiles.length}: ${selectedFiles[i].name} concluída.`)}}catch(e){toast(e.message,true);setProgress(0,'Falha no processamento.')}finally{run.disabled=false}}
+function showCompare(){$('#empty').style.display='none';$('#compare').style.display='block';panX=0;panY=0;fitImages();applySlider()}
+function fitImages(){const v=$('#viewer'),b=$('#before'),a=$('#after');if(!b.naturalWidth)return;const rw=v.clientWidth/b.naturalWidth,rh=v.clientHeight/b.naturalHeight,base=Math.min(rw,rh)*zoom,w=b.naturalWidth*base,h=b.naturalHeight*base;const maxX=Math.max(0,(w-v.clientWidth)/2+24),maxY=Math.max(0,(h-v.clientHeight)/2+24);panX=Math.max(-maxX,Math.min(maxX,panX));panY=Math.max(-maxY,Math.min(maxY,panY));for(const im of [b,a]){im.style.width=w+'px';im.style.height=h+'px';im.style.left=`calc(50% + ${panX}px)`;im.style.top=`calc(50% + ${panY}px)`;im.style.transform='translate(-50%,-50%)'}}
+function applySlider(){$('#beforeWrap').style.clipPath=`inset(0 ${100-slider}% 0 0)`;$('#divider').style.left=slider+'%'}
+function setZoom(z){zoom=Math.max(.25,Math.min(4,z));$('#zoom').value=Math.round(zoom*100);$('#zoomVal').textContent=Math.round(zoom*100)+'%';fitImages()}
+function resetView(){slider=50;zoom=1;panX=0;panY=0;applySlider();setZoom(1)}
+const compare=$('#compare'),divider=$('#divider');
+divider.onpointerdown=e=>{e.preventDefault();e.stopPropagation();divider.setPointerCapture?.(e.pointerId);const move=ev=>{const r=$('#viewer').getBoundingClientRect();slider=Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100));applySlider()};move(e);divider.onpointermove=move;divider.onpointerup=divider.onpointercancel=()=>{divider.onpointermove=null;divider.onpointerup=null;divider.onpointercancel=null}};
+compare.onpointerdown=e=>{if(e.target.closest('.viewerTools')||e.target.closest('.divider'))return;e.preventDefault();compare.classList.add('panning');compare.setPointerCapture?.(e.pointerId);let sx=e.clientX,sy=e.clientY,px=panX,py=panY;compare.onpointermove=ev=>{panX=px+(ev.clientX-sx);panY=py+(ev.clientY-sy);fitImages()};compare.onpointerup=compare.onpointercancel=()=>{compare.classList.remove('panning');compare.onpointermove=null;compare.onpointerup=null;compare.onpointercancel=null}};
+compare.addEventListener('wheel',e=>{e.preventDefault();const factor=e.deltaY<0?1.12:1/1.12;setZoom(zoom*factor)},{passive:false});
+compare.ondblclick=e=>{if(!e.target.closest('.viewerTools'))resetView()};
+$('#zoom').oninput=e=>setZoom(+e.target.value/100);$('#onlyOriginal').onclick=()=>{slider=100;applySlider()};$('#halfCompare').onclick=()=>{slider=50;applySlider()};$('#onlyUpscaled').onclick=()=>{slider=0;applySlider()};$('#resetView').onclick=resetView;document.addEventListener('keydown',e=>{if($('#compare').style.display!=='block')return;if(e.key==='0')resetView();else if(e.key==='1'){slider=100;applySlider()}else if(e.key==='2'){slider=50;applySlider()}else if(e.key==='3'){slider=0;applySlider()}else if(e.key==='+'||e.key==='=')setZoom(zoom*1.15);else if(e.key==='-')setZoom(zoom/1.15)});$('#fullscreen').onclick=async()=>{const v=$('#viewer');try{if(!document.fullscreenElement)await v.requestFullscreen();else await document.exitFullscreen();setTimeout(fitImages,80)}catch(e){toast('Tela cheia não disponível neste navegador.',true)}};document.addEventListener('fullscreenchange',()=>setTimeout(fitImages,80));window.onresize=fitImages;$('#openOriginal').onclick=()=>{if(currentOriginalUrl)window.open(currentOriginalUrl,'_blank')};boot();
+</script>
+</body></html>
