@@ -1,0 +1,4 @@
+flask>=3.0,<4
+numpy>=1.26
+Pillow>=10.0
+onnxruntime-directml>=1.19
